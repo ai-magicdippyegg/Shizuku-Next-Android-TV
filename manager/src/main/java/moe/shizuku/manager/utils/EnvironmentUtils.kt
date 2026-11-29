@@ -14,6 +14,9 @@ import moe.shizuku.manager.ShizukuApplication
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.start.StartTransport
 import com.topjohnwu.superuser.Shell
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.NetworkInterface
 
 private val appContext = ShizukuApplication.appContext
 
@@ -93,6 +96,41 @@ object EnvironmentUtils {
      */
     @JvmStatic
     fun supportsClassicAdbTcp(): Boolean = isTelevision()
+
+    /**
+     * The host a start should connect to adbd on.
+     *
+     * On a phone (and on a TV with TLS wireless debugging) adbd's TLS server listens on the
+     * loopback interface, so `127.0.0.1` is correct and is what every ADB client uses.
+     *
+     * Fire OS is different: its "ADB Debugging" toggle binds adbd to the device's own network
+     * address (the same one a phone reaches with `adb connect <firetv-ip>:5555`), and a connection
+     * to `127.0.0.1:5555` is refused because nothing is listening there. The start has to use the
+     * device's own IPv4 instead. This is the single fix for "doesn't start" on a Fire TV Stick:
+     * the loopback connection was being refused even though adbd was up and reachable from another
+     * device on the same network.
+     *
+     * Falls back to `127.0.0.1` when no network IPv4 can be found (no Wi-Fi, or enumeration
+     * failed), which is the same behaviour the rest of the platform has always had.
+     */
+    @JvmStatic
+    fun adbConnectHost(): String = if (isFireTv()) (localIpv4() ?: "127.0.0.1") else "127.0.0.1"
+
+    /**
+     * The device's own IPv4 address on its first up, non-loopback interface, or null when there
+     * isn't one. Used to reach adbd on Fire TV, which binds to the network address rather than
+     * loopback.
+     */
+    @JvmStatic
+    fun localIpv4(): String? = runCatching {
+        NetworkInterface.getNetworkInterfaces()
+            .toList()
+            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .sortedByDescending { it.displayName?.startsWith("wlan", ignoreCase = true) == true }
+            .flatMap { it.inetAddresses.toList() }
+            .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }
+            ?.hostAddress
+    }.getOrNull()
 
     fun isTlsSupported(): Boolean {
         // Fire OS is an AOSP fork that never picked up Android 11's TLS wireless debugging. Its

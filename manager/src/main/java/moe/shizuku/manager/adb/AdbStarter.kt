@@ -108,6 +108,12 @@ object AdbStarter {
 
             var activePort = port
             val tcpPort = ShizukuSettings.getTcpPort()
+            // The host adbd is reachable on. On a phone this is loopback (127.0.0.1); on a Fire
+            // TV it is the device's own network IP, because Fire OS binds adbd to the network
+            // address rather than loopback — a connection to 127.0.0.1:5555 is refused there even
+            // though adbd is up and reachable from another device on the same network.
+            val host = EnvironmentUtils.adbConnectHost()
+            Diag.info(TAG, "Connecting to adbd on $host:$activePort")
             // Classic TCP mode rides on the USB debugging toggle. Only switch adbd
             // into TCP mode when USB debugging is already on switching during a
             // wireless-only start would tie future restarts to a toggle that's off.
@@ -132,7 +138,7 @@ object AdbStarter {
             if (keepTcpPort && usbDebugging && activePort != tcpPort) {
                 log?.invoke("Connecting on port $activePort...")
 
-                AdbClient("127.0.0.1", activePort, key).use { client ->
+                AdbClient(host, activePort, key).use { client ->
                     // Same pairing detection as the main path a TLS rejection here
                     // must not surface as a raw SSL error either.
                     client.connectForPairing()
@@ -155,15 +161,15 @@ object AdbStarter {
 
                     // adbd restarts on the new port; wait until it actually listens so
                     // the connect below targets a live socket (instead of the stale one).
-                    if (!waitForPortAvailable("127.0.0.1", activePort)) {
+                    if (!waitForPortAvailable(host, activePort)) {
                         Diag.warn(TAG, "Timed out waiting for ADB to listen on TCP port $activePort")
                     }
                 }
             }
 
-            log?.invoke("Connecting on port $activePort...")
+            log?.invoke("Connecting on $host:$activePort...")
 
-            AdbClient("127.0.0.1", activePort, key).use { client ->
+            AdbClient(host, activePort, key).use { client ->
                 // connectWithRetry reports a rejected handshake as pairing-required.
                 connectWithRetry(client, connectAttempts)
                 log?.invoke("Successfully connected on port $activePort...\n")
@@ -347,7 +353,7 @@ object AdbStarter {
 
         val outcome = runCatching {
             val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
-            AdbClient("127.0.0.1", port, key).use { client ->
+            AdbClient(EnvironmentUtils.adbConnectHost(), port, key).use { client ->
                 connectWithRetry(client)
                 client.command("usb:")
             }
@@ -454,7 +460,7 @@ object AdbStarter {
                         "which restarts adbd"
                 )
 
-                AdbClient("127.0.0.1", wirelessPort, key).use { client ->
+                AdbClient(EnvironmentUtils.adbConnectHost(), wirelessPort, key).use { client ->
                     client.connectForPairing()
                     // adbd restarts to listen on the new port, so the connection dying here
                     // is the expected outcome, not a failure. A TLS reset is one of the ways it
@@ -487,7 +493,7 @@ object AdbStarter {
                 return@withContext false
             }
 
-            val available = waitForPortAvailable("127.0.0.1", port)
+            val available = waitForPortAvailable(EnvironmentUtils.adbConnectHost(), port)
             Diag.info(TAG, "ADB port $port open: $available")
             return@withContext available
         }
@@ -564,7 +570,7 @@ object AdbStarter {
      * is the only answer that tells the two apart, and it is cheap - nothing listening on the
      * loopback refuses at once.
      */
-    suspend fun isPortListening(port: Int, host: String = "127.0.0.1"): Boolean =
+    suspend fun isPortListening(port: Int, host: String = EnvironmentUtils.adbConnectHost()): Boolean =
         withContext(Dispatchers.IO) {
             if (port <= 0) return@withContext false
             runCatching {
@@ -581,7 +587,7 @@ object AdbStarter {
      * connects - and a candidate that answers but is not adbd is no worse than a wrong guess, since
      * the handshake fails at once rather than hanging.
      */
-    suspend fun firstListening(candidates: List<Int>, host: String = "127.0.0.1"): Int? =
+    suspend fun firstListening(candidates: List<Int>, host: String = EnvironmentUtils.adbConnectHost()): Int? =
         candidates.filter { it > 0 }.distinct().firstOrNull { isPortListening(it, host) }
 
     /**
