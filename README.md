@@ -30,7 +30,10 @@ If you want the original app for a phone or tablet, visit [RikkaApps/Shizuku](ht
 
 ## Download
 
-Get the latest build from [Releases](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/releases).
+- **Releases** (tagged builds): [github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/releases](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/releases) — a stable `shizuku-next-android-tv.apk` is attached to each release.
+- **Latest build** (every push to master): open the [Actions tab](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/actions/workflows/build.yml), click the most recent green run, and download the APK from the **Artifacts** section at the bottom.
+
+Both the debug and release APKs are signed with the debug keystore, so they sideload directly. Install the **release** variant unless you need debug logging.
 
 ## Android TV and Fire TV
 
