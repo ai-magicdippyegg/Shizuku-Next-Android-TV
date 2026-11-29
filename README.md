@@ -2,36 +2,55 @@
 
 <img src="docs/logo.png" width="132" alt="Shizuku Next">
 
-# Shizuku-Next
+# Shizuku-Next (Android TV / Fire TV fork)
 
-An enhanced fork of Shizuku that lets apps use system APIs through ADB or root.
+A **purpose-built fork of Shizuku-Next for Android TV and Amazon Fire TV**. It starts Shizuku wirelessly over the classic ADB TCP port (5555 on Fire TV) — **no USB cable, no root, no pairing code, no computer** required.
+
+This fork is **not** a general-purpose Shizuku replacement and the changes are **not** intended for upstream. It exists solely to make Shizuku-Next work on a TV. For phones and tablets, use the upstream [rushiranpise/Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) instead.
 
 <img width="200" alt="Home screen" src="docs/screenshots/home.png">
 <img width="200" alt="Apps screen" src="docs/screenshots/apps.png">
 <img width="200" alt="Settings screen" src="docs/screenshots/settings.png">
 
-[![Stars](https://img.shields.io/github/stars/rushiranpise/Shizuku-Next?style=for-the-badge)](https://github.com/rushiranpise/Shizuku-Next/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/rushiranpise/Shizuku-Next/total?style=for-the-badge)](https://github.com/rushiranpise/Shizuku-Next/releases)
-[![Latest Stable](https://img.shields.io/github/v/release/rushiranpise/Shizuku-Next?style=for-the-badge&label=Latest%20Stable)](https://github.com/rushiranpise/Shizuku-Next/releases/latest)
-[![Latest Beta](https://img.shields.io/github/v/release/rushiranpise/Shizuku-Next?include_prereleases&style=for-the-badge&label=Latest%20Beta)](https://github.com/rushiranpise/Shizuku-Next/releases)
-[![Issues](https://img.shields.io/github/issues/rushiranpise/Shizuku-Next?style=for-the-badge)](https://github.com/rushiranpise/Shizuku-Next/issues)
-[![Crowdin](https://img.shields.io/badge/Translate-Crowdin-2e3340?style=for-the-badge&logo=crowdin)](https://crowdin.com/project/Shizuku-Next)
+[![Stars](https://img.shields.io/github/stars/ai-magicdippyegg/Shizuku-Next?style=for-the-badge)](https://github.com/ai-magicdippyegg/Shizuku-Next/stargazers)
+[![Latest Release](https://img.shields.io/github/v/release/ai-magicdippyegg/Shizuku-Next?style=for-the-badge&label=Latest%20Release)](https://github.com/ai-magicdippyegg/Shizuku-Next/releases)
+[![Issues](https://img.shields.io/github/issues/ai-magicdippyegg/Shizuku-Next?style=for-the-badge)](https://github.com/ai-magicdippyegg/Shizuku-Next/issues)
 
 </div>
 
 ## About
 
-Shizuku-Next continues development of [thedjchi's Shizuku fork](https://github.com/thedjchi/Shizuku), based on the original [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku).
+This is a fork of [rushiranpise/Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), which itself continues [thedjchi's Shizuku fork](https://github.com/thedjchi/Shizuku), based on the original [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku).
 
-It keeps Shizuku's package name and API, so compatible apps continue to work.
+It keeps Shizuku's package name and API, so compatible apps continue to work. The only difference from upstream is the Android TV / Fire TV start support described in this README.
 
-> **Important:** This fork uses a different signing key. Uninstall the official Shizuku or thedjchi's fork before installing Shizuku-Next. A server started by the previous app may remain active until stopped or the device is rebooted.
+> **Important:** This fork uses a different signing key from official Shizuku. Uninstall the official Shizuku or any other fork before installing this one. A server started by the previous app may remain active until stopped or the device is rebooted.
 
-If you want the original app, visit [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku).
+If you want the original app for a phone or tablet, visit [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) or [rushiranpise/Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next).
 
 ## Download
 
-Get the latest build from [Releases](https://github.com/rushiranpise/Shizuku-Next/releases).
+Get the latest build from [Releases](https://github.com/ai-magicdippyegg/Shizuku-Next/releases).
+
+## Android TV and Fire TV
+
+Shizuku-Next runs on Android TV and Amazon Fire TV with a **wireless-only** start: there is no USB or root method on a TV, because a TV has no USB host and the classic ADB-over-TCP port is the wireless transport.
+
+**Amazon Fire TV** (every Fire OS release, from Fire OS 5 / Android 5.1 to Fire OS 16 / Android 16):
+
+1. Install Shizuku-Next on the Fire TV.
+2. Open **Settings → My Fire TV → Developer Options** and turn on **ADB Debugging**. This makes adbd listen on port 5555.
+3. Open Shizuku-Next and tap **Start**. Shizuku connects to adbd on this Fire TV over `127.0.0.1:5555`.
+4. The first connection shows an "Allow USB debugging?" dialog on screen. Choose **Always** and it stays silent after that.
+
+No computer, no pairing code, no Wi-Fi pairing — Fire OS does not have Android 11's TLS wireless debugging at all, so the classic port 5555 with RSA key auth is the only transport, and it needs nothing but the one-time accept.
+
+**Generic Android TV** (Google TV, AOSP TV, etc.):
+
+- On Android 13+ the platform's wireless debugging (TLS + mDNS) is used, same as a phone.
+- Below Android 13 the classic ADB TCP port is used. Enable **USB debugging** in Developer Options (which on a TV enables ADB over TCP), and tap Start. If the port is not 5555, set it under **Settings → TCP port**.
+
+The start method picker and the home screen show only the wireless method on a TV; USB, System and Root are hidden. The watchdog and start-on-boot use the loopback connection directly, so a TV recovers after a reboot without waiting for a network or an unlock.
 
 ## Features
 
@@ -76,26 +95,6 @@ Some features are experimental or device-dependent. Root, Samsung FOTA-agent sys
 
 See the [wiki](https://github.com/thedjchi/Shizuku/wiki) for setup and troubleshooting guidance.
 
-## Android TV and Fire TV
-
-Shizuku-Next runs on Android TV and Amazon Fire TV with a **wireless-only** start: there is no USB or root method on a TV, because a TV has no USB host and the classic ADB-over-TCP port is the wireless transport.
-
-**Amazon Fire TV** (every Fire OS release, from Fire OS 5 / Android 5.1 to Fire OS 16 / Android 16):
-
-1. Install Shizuku-Next on the Fire TV.
-2. Open **Settings → My Fire TV → Developer Options** and turn on **ADB Debugging**. This makes adbd listen on port 5555.
-3. Open Shizuku-Next and tap **Start**. Shizuku connects to adbd on this Fire TV over `127.0.0.1:5555`.
-4. The first connection shows an "Allow USB debugging?" dialog on screen. Choose **Always** and it stays silent after that.
-
-No computer, no pairing code, no Wi-Fi pairing — Fire OS does not have Android 11's TLS wireless debugging at all, so the classic port 5555 with RSA key auth is the only transport, and it needs nothing but the one-time accept.
-
-**Generic Android TV** (Google TV, AOSP TV, etc.):
-
-- On Android 13+ the platform's wireless debugging (TLS + mDNS) is used, same as a phone.
-- Below Android 13 the classic ADB TCP port is used. Enable **USB debugging** in Developer Options (which on a TV enables ADB over TCP), and tap Start. If the port is not 5555, set it under **Settings → TCP port**.
-
-The start method picker and the home screen show only the wireless method on a TV; USB, System and Root are hidden. The watchdog and start-on-boot use the loopback connection directly, so a TV recovers after a reboot without waiting for a network or an unlock.
-
 ## Privacy
 
 - No tracking or analytics.
@@ -111,11 +110,13 @@ The app requests permissions for features such as notifications, background serv
 
 Help translate Shizuku-Next on [Crowdin](https://crowdin.com/project/Shizuku-Next). See [`docs/translations.md`](docs/translations.md) for translation details.
 
-## Support the project
+## Support the upstream projects
 
-Shizuku-Next is free and contains no ads. If you'd like to support development, you can [buy me a coffee](https://www.buymeacoffee.com/rushiranpise).
+This Android TV fork is free and contains no ads. It would not exist without the upstream work — please consider supporting the original projects:
 
-Please also consider supporting the upstream projects: [thedjchi](https://www.buymeacoffee.com/thedjchi) and [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku).
+- [rushiranpise/Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) — the fork this builds on ([buy them a coffee](https://www.buymeacoffee.com/rushiranpise)).
+- [thedjchi](https://github.com/thedjchi/Shizuku) ([buy them a coffee](https://www.buymeacoffee.com/thedjchi)).
+- [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) — the original.
 
 ## Developer guide
 
