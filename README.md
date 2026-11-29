@@ -12,9 +12,9 @@ This fork is **not** a general-purpose Shizuku replacement and the changes are *
 <img width="200" alt="Apps screen" src="docs/screenshots/apps.png">
 <img width="200" alt="Settings screen" src="docs/screenshots/settings.png">
 
-[![Stars](https://img.shields.io/github/stars/ai-magicdippyegg/Shizuku-Next?style=for-the-badge)](https://github.com/ai-magicdippyegg/Shizuku-Next/stargazers)
-[![Latest Release](https://img.shields.io/github/v/release/ai-magicdippyegg/Shizuku-Next?style=for-the-badge&label=Latest%20Release)](https://github.com/ai-magicdippyegg/Shizuku-Next/releases)
-[![Issues](https://img.shields.io/github/issues/ai-magicdippyegg/Shizuku-Next?style=for-the-badge)](https://github.com/ai-magicdippyegg/Shizuku-Next/issues)
+[![Stars](https://img.shields.io/github/stars/ai-magicdippyegg/Shizuku-Next-Android-TV?style=for-the-badge)](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/stargazers)
+[![Latest Release](https://img.shields.io/github/v/release/ai-magicdippyegg/Shizuku-Next-Android-TV?style=for-the-badge&label=Latest%20Release)](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/releases)
+[![Issues](https://img.shields.io/github/issues/ai-magicdippyegg/Shizuku-Next-Android-TV?style=for-the-badge)](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/issues)
 
 </div>
 
@@ -30,7 +30,7 @@ If you want the original app for a phone or tablet, visit [RikkaApps/Shizuku](ht
 
 ## Download
 
-Get the latest build from [Releases](https://github.com/ai-magicdippyegg/Shizuku-Next/releases).
+Get the latest build from [Releases](https://github.com/ai-magicdippyegg/Shizuku-Next-Android-TV/releases).
 
 ## Android TV and Fire TV
 
